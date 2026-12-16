@@ -1,0 +1,51 @@
+body {
+    background-color: lightblue;
+    font-family: Georgia, serif;
+    color: #1f2d3d;
+}
+
+h1, h2, h3 {
+    color: navy;
+}
+
+/* Navigation bar back to the professional pages */
+.nav {
+    background-color: navy;
+    padding: 15px 20px;
+    display: flex;
+    gap: 25px;
+}
+
+.nav a {
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    text-decoration: none;
+}
+
+.nav a:hover {
+    text-decoration: underline;
+}
+
+.goals {
+    background-color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 20px;
+    padding: 10px;
+    width: fit-content;
+}
+
+.image {
+    display: block;
+    text-align: center;
+}
+
+/* Center the YouTube video and the Tableau graph */
+iframe {
+    display: block;
+    margin: 0 auto;
+}
+
+.tableauPlaceholder {
+    width: 1200px;
+    margin: 0 auto;
+}
