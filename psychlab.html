@@ -151,7 +151,16 @@
     .bar-line { display: grid; grid-template-columns: 150px 1fr 80px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: .95rem; }
     .bar-track { background: #ebe7de; border-radius: 6px; height: 22px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 6px; width: 0; transition: width .8s ease; }
-    .bar-fill.alt { background: #c7832f; }
+    .bar-fill.alt { background: var(--alt, #c7832f); }
+
+    /* ---------- One color per experiment ---------- */
+    .theme-rt     { --accent: #1f7a6d; --accent-dark: #17604f; --tint: #e3f2ef; }
+    .theme-stroop { --accent: #6b4fa0; --accent-dark: #553d82; --tint: #eee9f7; }
+    .theme-anchor { --accent: #b0601b; --accent-dark: #8e4c13; --tint: #f8ecdf; --alt: #2f5d8a; }
+    .exp-card[class*="theme-"] { border-top: 5px solid var(--accent); }
+    .exp-card .num, section[class*="theme-"] .eyebrow { color: var(--accent); }
+    .btn.secondary:hover { background: var(--tint, #eaf1f8); }
+    section[class*="theme-"] .research { border-left-color: var(--accent); }
     .bar-line .num { text-align: right; font-weight: 600; }
 
     table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .95rem; background: var(--card); }
@@ -202,21 +211,21 @@
         <p class="lead">Psychologists have studied how fast we react, how our brains get tangled up, and how a random number can quietly bend our judgment. Run three famous experiments on yourself, then see how your results compare to the original research.</p>
 
         <div class="grid">
-            <div class="card exp-card">
+            <div class="card exp-card theme-rt">
                 <div class="num">01</div>
                 <h3>Reaction Time</h3>
                 <p>How quickly can your brain notice a change and move your hand? Mental chronometry dates back to Donders in 1868.</p>
                 <div class="status" id="status-rt">Not started &middot; about 1 minute</div>
                 <button class="btn" onclick="openExp('rt')">Start experiment</button>
             </div>
-            <div class="card exp-card">
+            <div class="card exp-card theme-stroop">
                 <div class="num">02</div>
                 <h3>The Stroop Effect</h3>
                 <p>Name the ink color, not the word. Sounds easy, until reading takes over. One of the most famous findings in psychology (Stroop, 1935).</p>
                 <div class="status" id="status-stroop">Not started &middot; about 1 minute</div>
                 <button class="btn" onclick="openExp('stroop')">Start experiment</button>
             </div>
-            <div class="card exp-card">
+            <div class="card exp-card theme-anchor">
                 <div class="num">03</div>
                 <h3>Anchoring Bias</h3>
                 <p>Can a number you know is random change your estimates? Based on Tversky &amp; Kahneman's work on judgment (1974).</p>
@@ -241,7 +250,7 @@
     </section>
 
     <!-- ===================== REACTION TIME ===================== -->
-    <section id="rt" class="view" hidden>
+    <section id="rt" class="view theme-rt" hidden>
         <div class="eyebrow">Experiment 01</div>
         <h2>Reaction Time</h2>
 
@@ -260,7 +269,7 @@
     </section>
 
     <!-- ===================== STROOP ===================== -->
-    <section id="stroop" class="view" hidden>
+    <section id="stroop" class="view theme-stroop" hidden>
         <div class="eyebrow">Experiment 02</div>
         <h2>The Stroop Effect</h2>
 
@@ -288,7 +297,7 @@
     </section>
 
     <!-- ===================== ANCHORING ===================== -->
-    <section id="anchor" class="view" hidden>
+    <section id="anchor" class="view theme-anchor" hidden>
         <div class="eyebrow">Experiment 03</div>
         <h2>Anchoring Bias</h2>
 
