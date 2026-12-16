@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psych Lab: Classic Experiments in Your Browser</title>
+<style>
+    :root {
+        --ink: #1b2430;
+        --muted: #5b6676;
+        --paper: #f6f4ef;
+        --card: #ffffff;
+        --line: #e3dfd6;
+        --accent: #2f5d8a;
+        --accent-dark: #234a70;
+        --good: #2e7d4f;
+        --bad: #b23b3b;
+        --stage: #141a22;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.55;
+    }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+        background: var(--ink);
+        color: #fff;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; letter-spacing: .02em; cursor: pointer; }
+    .brand span { color: #9cc3e8; }
+    .topbar nav { display: flex; gap: 20px; }
+    .topbar a { color: #dfe7f0; text-decoration: none; font-size: .95rem; }
+    .topbar a:hover { color: #fff; text-decoration: underline; }
+
+    main { max-width: 920px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2.4rem; line-height: 1.15; margin: 0 0 12px; }
+    h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.7rem; margin: 0 0 10px; }
+    h3 { margin: 0 0 6px; font-size: 1.1rem; }
+    p { margin: 0 0 14px; }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 680px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+    .small { font-size: .88rem; color: var(--muted); }
+
+    /* ---------- Cards ---------- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin: 28px 0; }
+    .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 2px 8px rgba(27, 36, 48, .05);
+    }
+    .exp-card { display: flex; flex-direction: column; }
+    .exp-card .num { font-family: Georgia, serif; color: var(--accent); font-size: 1.5rem; font-weight: 700; }
+    .exp-card p { color: var(--muted); font-size: .95rem; flex: 1; }
+    .status { font-size: .88rem; padding: 8px 10px; border-radius: 8px; background: #f1efe9; margin-bottom: 14px; }
+    .status.done { background: #e7f3ec; color: var(--good); font-weight: 600; }
+
+    /* ---------- Buttons ---------- */
+    button { font: inherit; cursor: pointer; }
+    .btn {
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        padding: 11px 20px;
+        font-weight: 600;
+        transition: background .15s, transform .05s;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+    .btn.secondary:hover { background: #eaf1f8; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .link-btn { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; }
+
+    /* ---------- Experiment stage ---------- */
+    .stage {
+        background: var(--stage);
+        color: #fff;
+        border-radius: 16px;
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 30px;
+        user-select: none;
+        position: relative;
+    }
+    .stage .counter { position: absolute; top: 14px; right: 18px; font-size: .85rem; color: #9aa6b5; }
+
+    /* Reaction time panel */
+    #rtPanel { cursor: pointer; transition: background .05s; }
+    #rtPanel.waiting { background: #8f2d2d; }
+    #rtPanel.go { background: #1f8a4c; }
+    #rtPanel .big { font-size: 2.4rem; font-weight: 700; }
+
+    /* Stroop */
+    #stroopWord { font-size: 4.2rem; font-weight: 800; letter-spacing: .04em; min-height: 90px; }
+    .stroop-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+    .stroop-keys button {
+        background: #fff;
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 6px;
+        font-weight: 700;
+    }
+    .stroop-keys button:hover { border-color: var(--accent); }
+    .stroop-keys kbd { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+
+    /* Anchoring */
+    .question { font-size: 1.4rem; font-family: Georgia, serif; max-width: 620px; margin-bottom: 22px; }
+    .anchor-num { color: #ffd479; font-weight: 700; }
+    .stage input[type=number] {
+        font: inherit;
+        font-size: 1.3rem;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 0;
+        width: 220px;
+        text-align: center;
+    }
+    .stage .btn { margin: 6px; }
+    #multExpr { font-size: 2.2rem; font-weight: 700; letter-spacing: .03em; }
+    #multTimer { font-size: 1rem; color: #9aa6b5; margin-top: 10px; }
+
+    /* ---------- Results ---------- */
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 18px 0; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .stat .label { font-size: .82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .stat .value { font-size: 1.8rem; font-weight: 700; font-family: Georgia, serif; }
+
+    .bars { margin: 20px 0; }
+    .bar-line { display: grid; grid-template-columns: 150px 1fr 80px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: .95rem; }
+    .bar-track { background: #ebe7de; border-radius: 6px; height: 22px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 6px; width: 0; transition: width .8s ease; }
+    .bar-fill.alt { background: #c7832f; }
+    .bar-line .num { text-align: right; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .95rem; background: var(--card); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .tag { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+    .tag.high { background: #fbe9d6; color: #9a5a14; }
+    .tag.low { background: #e2edf8; color: var(--accent-dark); }
+
+    .research {
+        border-left: 4px solid var(--accent);
+        background: #fff;
+        padding: 16px 20px;
+        border-radius: 0 12px 12px 0;
+        margin: 20px 0;
+    }
+    .research h3 { font-size: 1rem; }
+
+    .refs { font-size: .85rem; color: var(--muted); }
+    .refs li { margin-bottom: 6px; }
+
+    footer { text-align: center; padding: 30px 20px; color: var(--muted); font-size: .85rem; }
+
+    @media (max-width: 600px) {
+        h1 { font-size: 1.9rem; }
+        #stroopWord { font-size: 3rem; }
+        .bar-line { grid-template-columns: 1fr; gap: 4px; }
+        .bar-line .num { text-align: left; }
+    }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand" onclick="goHome()">Psych<span>Lab</span></div>
+    <nav>
+        <a href="blank.html">&larr; Back to my page</a>
+        <a href="index.html">Home</a>
+    </nav>
+</header>
+
+<main>
+
+    <!-- ===================== HOME ===================== -->
+    <section id="home" class="view">
+        <div class="eyebrow">Experimental psychology, in your browser</div>
+        <h1>Test your own mind against the classic experiments.</h1>
+        <p class="lead">Psychologists have studied how fast we react, how our brains get tangled up, and how a random number can quietly bend our judgment. Run three famous experiments on yourself, then see how your results compare to the original research.</p>
+
+        <div class="grid">
+            <div class="card exp-card">
+                <div class="num">01</div>
+                <h3>Reaction Time</h3>
+                <p>How quickly can your brain notice a change and move your hand? Mental chronometry dates back to Donders in 1868.</p>
+                <div class="status" id="status-rt">Not started &middot; about 1 minute</div>
+                <button class="btn" onclick="openExp('rt')">Start experiment</button>
+            </div>
+            <div class="card exp-card">
+                <div class="num">02</div>
+                <h3>The Stroop Effect</h3>
+                <p>Name the ink color, not the word. Sounds easy, until reading takes over. One of the most famous findings in psychology (Stroop, 1935).</p>
+                <div class="status" id="status-stroop">Not started &middot; about 1 minute</div>
+                <button class="btn" onclick="openExp('stroop')">Start experiment</button>
+            </div>
+            <div class="card exp-card">
+                <div class="num">03</div>
+                <h3>Anchoring Bias</h3>
+                <p>Can a number you know is random change your estimates? Based on Tversky &amp; Kahneman's work on judgment (1974).</p>
+                <div class="status" id="status-anchor">Not started &middot; about 1 minute</div>
+                <button class="btn" onclick="openExp('anchor')">Start experiment</button>
+            </div>
+        </div>
+
+        <div class="card" id="report" hidden>
+            <div class="eyebrow">Your lab report</div>
+            <h2>How your mind compares</h2>
+            <div id="reportBody"></div>
+            <div class="btn-row">
+                <button class="btn secondary" onclick="clearResults()">Clear my results</button>
+            </div>
+        </div>
+
+        <div class="research">
+            <h3>How this works</h3>
+            <p class="small" style="margin:0">Everything runs in your browser and nothing is sent anywhere. Your results are saved only on this device. Timing in a web browser is less precise than in a real lab, since screens and mice add some delay, so treat your numbers as a fun estimate rather than a diagnosis.</p>
+        </div>
+    </section>
+
+    <!-- ===================== REACTION TIME ===================== -->
+    <section id="rt" class="view" hidden>
+        <div class="eyebrow">Experiment 01</div>
+        <h2>Reaction Time</h2>
+
+        <div id="rt-intro">
+            <p class="lead">The box below will turn <strong style="color:#8f2d2d">red</strong>. Wait. When it turns <strong style="color:#1f8a4c">green</strong>, click it (or press the space bar) as fast as you can. We'll do 5 rounds.</p>
+            <p class="small">Clicking before it turns green counts as a false start, and that round restarts.</p>
+        </div>
+
+        <div class="stage" id="rtPanel" onpointerdown="rtInput()">
+            <span class="counter" id="rtCounter"></span>
+            <div class="big" id="rtMain">Click here to begin</div>
+            <div id="rtSub" style="margin-top:8px;color:#d6dde6"></div>
+        </div>
+
+        <div id="rt-results" hidden></div>
+    </section>
+
+    <!-- ===================== STROOP ===================== -->
+    <section id="stroop" class="view" hidden>
+        <div class="eyebrow">Experiment 02</div>
+        <h2>The Stroop Effect</h2>
+
+        <div id="stroop-intro">
+            <p class="lead">A color word will appear. Respond with the <strong>color of the ink</strong> and ignore what the word says. Be fast, but try to be accurate.</p>
+            <p>For example, if you see <strong style="background:var(--stage);color:#5aa2ff;padding:2px 8px;border-radius:6px">RED</strong>, the answer is <strong>Blue</strong>.</p>
+            <p class="small">Use the buttons, or the keys <kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>Y</kbd>. The first 2 rounds are practice. Then there are 16 real ones.</p>
+            <div class="btn-row"><button class="btn" onclick="stroopStart()">I'm ready</button></div>
+        </div>
+
+        <div id="stroop-run" hidden>
+            <div class="stage">
+                <span class="counter" id="stroopCounter"></span>
+                <div id="stroopWord"></div>
+            </div>
+            <div class="stroop-keys">
+                <button onclick="stroopAnswer('RED')">Red<kbd>R</kbd></button>
+                <button onclick="stroopAnswer('GREEN')">Green<kbd>G</kbd></button>
+                <button onclick="stroopAnswer('BLUE')">Blue<kbd>B</kbd></button>
+                <button onclick="stroopAnswer('YELLOW')">Yellow<kbd>Y</kbd></button>
+            </div>
+        </div>
+
+        <div id="stroop-results" hidden></div>
+    </section>
+
+    <!-- ===================== ANCHORING ===================== -->
+    <section id="anchor" class="view" hidden>
+        <div class="eyebrow">Experiment 03</div>
+        <h2>Anchoring Bias</h2>
+
+        <div id="anchor-intro">
+            <p class="lead">You'll answer 2 trivia questions. Each one starts with a comparison number that was <strong>picked at random</strong> and tells you nothing about the answer. Then you'll give your best estimate.</p>
+            <p class="small">No looking things up. Just go with your gut. At the end there's a quick math challenge too.</p>
+            <div class="btn-row"><button class="btn" onclick="anchorStart()">Begin</button></div>
+        </div>
+
+        <div id="anchor-run" hidden>
+            <div class="stage" id="anchorStage">
+                <span class="counter" id="anchorCounter"></span>
+                <div id="anchorContent"></div>
+            </div>
+        </div>
+
+        <div id="anchor-results" hidden></div>
+    </section>
+
+</main>
+
+<footer>
+    Built by Nick Soter in collaboration with AI &middot; For learning and fun, not a psychological assessment
+</footer>
+
+<script>
+/* =========================================================
+   Shared helpers
+   ========================================================= */
+const STORAGE_KEY = "psychlab-results-v1";
+let results = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(results)); }
+function $(id) { return document.getElementById(id); }
+function mean(a) { return a.reduce((s, x) => s + x, 0) / a.length; }
+function median(a) {
+    const s = [...a].sort((x, y) => x - y), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function geoMean(a) { return Math.exp(mean(a.map(Math.log))); }
+function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+let currentView = "home";
+function show(id) {
+    document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== id);
+    currentView = id;
+    window.scrollTo(0, 0);
+}
+function goHome() { cancelAll(); renderHome(); show("home"); }
+
+function openExp(name) {
+    cancelAll();
+    show(name);
+    if (name === "rt") rtReset();
+    if (name === "stroop") { $("stroop-intro").hidden = false; $("stroop-run").hidden = true; $("stroop-results").hidden = true; }
+    if (name === "anchor") { $("anchor-intro").hidden = false; $("anchor-run").hidden = true; $("anchor-results").hidden = true; }
+}
+
+function bar(label, value, max, text, alt) {
+    const pct = Math.max(2, Math.min(100, value / max * 100));
+    return `<div class="bar-line"><span>${label}</span>
+        <div class="bar-track"><div class="bar-fill ${alt ? "alt" : ""}" data-w="${pct}"></div></div>
+        <span class="num">${text}</span></div>`;
+}
+function animateBars(root) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        root.querySelectorAll(".bar-fill").forEach(b => b.style.width = b.dataset.w + "%");
+    }));
+}
+function endButtons(exp) {
+    return `<div class="btn-row">
+        <button class="btn" onclick="goHome()">Back to the lab</button>
+        <button class="btn secondary" onclick="openExp('${exp}')">Try again</button></div>`;
+}
+
+let timers = [];
+function later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; }
+function cancelAll() {
+    timers.forEach(clearTimeout); timers = [];
+    stroop.active = false;
+    rt.state = "idle";
+}
+
+/* =========================================================
+   Experiment 1: Reaction time
+   ========================================================= */
+const RT_ROUNDS = 5;
+const rt = { state: "idle", trials: [], t0: 0 };
+
+function rtSet(cls, main, sub) {
+    const p = $("rtPanel");
+    p.className = "stage " + cls;
+    $("rtMain").textContent = main;
+    $("rtSub").textContent = sub || "";
+    $("rtCounter").textContent = rt.trials.length < RT_ROUNDS && rt.state !== "ready"
+        ? `Round ${Math.min(rt.trials.length + 1, RT_ROUNDS)} of ${RT_ROUNDS}` : "";
+}
+function rtReset() {
+    rt.trials = [];
+    rt.state = "ready";
+    $("rt-intro").hidden = false;
+    $("rtPanel").hidden = false;
+    $("rt-results").hidden = true;
+    rtSet("", "Click here to begin", "or press the space bar");
+}
+function rtWait() {
+    rt.state = "waiting";
+    rtSet("waiting", "Wait for green…");
+    later(() => {
+        rt.state = "go";
+        rt.t0 = performance.now();
+        rtSet("go", "CLICK!");
+        requestAnimationFrame(() => { rt.t0 = performance.now(); });
+    }, 1500 + Math.random() * 2500);
+}
+function rtInput() {
+    if (rt.state === "ready" || rt.state === "early" || rt.state === "between") { rtWait(); return; }
+    if (rt.state === "waiting") {
+        timers.forEach(clearTimeout); timers = [];
+        rt.state = "early";
+        rtSet("", "Too soon!", "That was a false start. Click to try this round again.");
+        return;
+    }
+    if (rt.state === "go") {
+        const ms = performance.now() - rt.t0;
+        rt.trials.push(ms);
+        if (rt.trials.length >= RT_ROUNDS) { rtFinish(); return; }
+        rt.state = "between";
+        rtSet("", `${fmt(ms)} ms`, "Click for the next round");
+    }
+}
+function rtFinish() {
+    rt.state = "done";
+    const r = { trials: rt.trials, mean: mean(rt.trials), median: median(rt.trials), best: Math.min(...rt.trials) };
+    results.rt = r; save();
+    $("rtPanel").hidden = true;
+    $("rt-intro").hidden = true;
+    rtShowResults(r);
+}
+function rtShowResults(r) {
+    const box = $("rt-results");
+    const max = Math.max(...r.trials, 400);
+    box.innerHTML = `
+        <div class="stat-row">
+            <div class="stat"><div class="label">Your median</div><div class="value">${fmt(r.median)} ms</div></div>
+            <div class="stat"><div class="label">Fastest round</div><div class="value">${fmt(r.best)} ms</div></div>
+            <div class="stat"><div class="label">Typical adult</div><div class="value">~250 ms</div></div>
+        </div>
+        <div class="bars">${r.trials.map((t, i) => bar(`Round ${i + 1}`, t, max, `${fmt(t)} ms`)).join("")}</div>
+        <div class="research">
+            <h3>What the research says</h3>
+            <p>A simple visual reaction for a healthy adult usually takes about <strong>200&ndash;300 ms</strong>. That's the time for light to reach your eye, the signal to travel to your brain, a decision to form, and a command to reach your finger. In the 1860s, Dutch physiologist F.&nbsp;C. Donders used differences in reaction times to measure how long mental steps take. This idea, called <em>mental chronometry</em>, is still a core tool in psychology.</p>
+            <p class="small" style="margin:0">Browsers, screens and mice add roughly 10&ndash;50 ms, so your true reaction is probably a bit faster than shown. We use your median because one slow round shouldn't drag down the whole score.</p>
+        </div>
+        ${endButtons("rt")}`;
+    box.hidden = false;
+    animateBars(box);
+}
+
+/* =========================================================
+   Experiment 2: Stroop
+   ========================================================= */
+const COLORS = {
+    RED:    { hex: "#ff5c5c", key: "r" },
+    GREEN:  { hex: "#45d483", key: "g" },
+    BLUE:   { hex: "#5aa2ff", key: "b" },
+    YELLOW: { hex: "#ffd23f", key: "y" }
+};
+const NAMES = Object.keys(COLORS);
+const stroop = { active: false, list: [], i: 0, t0: 0, waiting: false, data: [] };
+
+function stroopBuildTrials() {
+    const real = [];
+    NAMES.forEach(ink => {
+        for (let k = 0; k < 2; k++) {
+            real.push({ word: ink, ink, cond: "congruent" });
+            const others = NAMES.filter(n => n !== ink);
+            real.push({ word: others[Math.floor(Math.random() * others.length)], ink, cond: "incongruent" });
+        }
+    });
+    shuffle(real);
+    const practice = shuffle([
+        { word: "GREEN", ink: "GREEN", cond: "congruent" },
+        { word: "BLUE", ink: "YELLOW", cond: "incongruent" }
+    ]).map(t => ({ ...t, practice: true }));
+    return practice.concat(real);
+}
+function stroopStart() {
+    stroop.list = stroopBuildTrials();
+    stroop.i = 0;
+    stroop.data = [];
+    stroop.active = true;
+    $("stroop-intro").hidden = true;
+    $("stroop-results").hidden = true;
+    $("stroop-run").hidden = false;
+    stroopNext();
+}
+function stroopNext() {
+    if (stroop.i >= stroop.list.length) { stroopFinish(); return; }
+    const t = stroop.list[stroop.i];
+    const realCount = stroop.list.filter(x => !x.practice).length;
+    const realIndex = stroop.list.slice(0, stroop.i + 1).filter(x => !x.practice).length;
+    $("stroopCounter").textContent = t.practice ? "Practice" : `Trial ${realIndex} of ${realCount}`;
+    const w = $("stroopWord");
+    w.style.color = "#9aa6b5";
+    w.textContent = "+";
+    stroop.waiting = false;
+    later(() => {
+        if (!stroop.active) return;
+        w.textContent = t.word;
+        w.style.color = COLORS[t.ink].hex;
+        stroop.t0 = performance.now();
+        stroop.waiting = true;
+    }, 450);
+}
+function stroopAnswer(name) {
+    if (!stroop.active || !stroop.waiting) return;
+    stroop.waiting = false;
+    const t = stroop.list[stroop.i];
+    const ms = performance.now() - stroop.t0;
+    const correct = name === t.ink;
+    if (!t.practice) stroop.data.push({ cond: t.cond, ms, correct });
+    const w = $("stroopWord");
+    w.style.color = correct ? "#45d483" : "#ff5c5c";
+    w.textContent = correct ? "✓" : "✗";
+    stroop.i++;
+    later(stroopNext, correct ? 250 : 600);
+}
+document.addEventListener("keydown", e => {
+    if (currentView === "stroop") {
+        const name = NAMES.find(n => COLORS[n].key === e.key.toLowerCase());
+        if (name) stroopAnswer(name);
+    }
+    if (currentView === "rt" && e.code === "Space" && !$("rtPanel").hidden) {
+        e.preventDefault();
+        rtInput();
+    }
+});
+function stroopFinish() {
+    stroop.active = false;
+    $("stroop-run").hidden = true;
+    const ok = (c) => stroop.data.filter(d => d.cond === c && d.correct && d.ms < 3000).map(d => d.ms);
+    const acc = (c) => {
+        const all = stroop.data.filter(d => d.cond === c);
+        return all.filter(d => d.correct).length / all.length * 100;
+    };
+    const cong = ok("congruent"), inc = ok("incongruent");
+    const r = {
+        congruent: cong.length ? mean(cong) : 0,
+        incongruent: inc.length ? mean(inc) : 0,
+        accCong: acc("congruent"),
+        accInc: acc("incongruent")
+    };
+    r.effect = r.incongruent - r.congruent;
+    r.pct = r.congruent ? r.effect / r.congruent * 100 : 0;
+    results.stroop = r; save();
+    stroopShowResults(r);
+}
+function stroopShowResults(r) {
+    const box = $("stroop-results");
+    const max = Math.max(r.congruent, r.incongruent) * 1.1;
+    const verdict = r.effect > 20
+        ? `Your brain took <strong>${fmt(r.effect)} ms longer</strong> (${fmt(r.pct)}% slower) when the word and ink disagreed. That's the Stroop effect at work.`
+        : `You showed little or no slowdown. That's unusual, and impressive! Practice, a careful strategy, or a small number of trials can all shrink the effect.`;
+    box.innerHTML = `
+        <div class="stat-row">
+            <div class="stat"><div class="label">Stroop effect</div><div class="value">${r.effect >= 0 ? "+" : ""}${fmt(r.effect)} ms</div></div>
+            <div class="stat"><div class="label">Accuracy, matching</div><div class="value">${fmt(r.accCong)}%</div></div>
+            <div class="stat"><div class="label">Accuracy, conflicting</div><div class="value">${fmt(r.accInc)}%</div></div>
+        </div>
+        <div class="bars">
+            ${bar("Word matches ink", r.congruent, max, `${fmt(r.congruent)} ms`)}
+            ${bar("Word conflicts", r.incongruent, max, `${fmt(r.incongruent)} ms`, true)}
+        </div>
+        <p>${verdict}</p>
+        <div class="research">
+            <h3>What the research says</h3>
+            <p>In 1935, John Ridley Stroop asked people to name the ink colors of words printed in conflicting colors. They took about <strong>74% longer</strong> than when naming plain color patches. Reading is so automatic for practiced readers that the brain processes the word whether you want it to or not, and then has to override it.</p>
+            <p class="small" style="margin:0">Modern computer versions like this one usually find a slowdown of several tens to over 100 ms per word. The Stroop task is still widely used to study attention and self-control.</p>
+        </div>
+        ${endButtons("stroop")}`;
+    box.hidden = false;
+    animateBars(box);
+}
+
+/* =========================================================
+   Experiment 3: Anchoring
+   ========================================================= */
+const ANCHOR_QS = [
+    { q: "What percentage of United Nations member countries are in Africa?", unit: "%", low: 10, high: 65, truth: 28, truthText: "28% (54 of 193)" },
+    { q: "How tall is the tallest known tree on Earth, in feet?", unit: "feet", low: 85, high: 1000, truth: 380, truthText: "≈380 ft (a redwood named Hyperion)" },
+    { q: "How long is the Mississippi River, in miles?", unit: "miles", low: 500, high: 5000, truth: 2340, truthText: "≈2,340 miles" },
+    { q: "How many bones are in the adult human body?", unit: "bones", low: 50, high: 600, truth: 206, truthText: "206" }
+];
+const anchor = { order: [], i: 0, step: 0, rows: [], mult: null };
+
+function anchorStart() {
+    // Pick 2 random questions: one gets a high anchor, the other a low one
+    const conds = shuffle(["high", "low"]);
+    anchor.order = shuffle([...ANCHOR_QS]).slice(0, 2).map((q, i) => ({ ...q, cond: conds[i] }));
+    anchor.i = 0;
+    anchor.rows = [];
+    anchor.mult = null;
+    $("anchor-intro").hidden = true;
+    $("anchor-results").hidden = true;
+    $("anchor-run").hidden = false;
+    anchorAsk();
+}
+function anchorAsk() {
+    const c = $("anchorContent");
+    if (anchor.i >= anchor.order.length) { multIntro(); return; }
+    const q = anchor.order[anchor.i];
+    const a = q[q.cond];
+    $("anchorCounter").textContent = `Question ${anchor.i + 1} of ${anchor.order.length}`;
+    c.innerHTML = `
+        <div class="question">${q.q}</div>
+        <p>Is the answer <strong>higher or lower</strong> than <span class="anchor-num">${a.toLocaleString()}${q.unit === "%" ? "%" : " " + q.unit}</span>?</p>
+        <div><button class="btn" onclick="anchorCompare()">Higher</button><button class="btn" onclick="anchorCompare()">Lower</button></div>`;
+}
+function anchorCompare() {
+    const q = anchor.order[anchor.i];
+    $("anchorContent").innerHTML = `
+        <div class="question">${q.q}</div>
+        <p>What's your best estimate?</p>
+        <form onsubmit="anchorSubmit(event)">
+            <input type="number" id="anchorInput" min="0" step="any" required placeholder="${q.unit}">
+            <div><button class="btn" type="submit">Next</button></div>
+        </form>`;
+    $("anchorInput").focus();
+}
+function anchorSubmit(e) {
+    e.preventDefault();
+    const v = parseFloat($("anchorInput").value);
+    if (!(v > 0)) return;
+    const q = anchor.order[anchor.i];
+    anchor.rows.push({ q: q.q, cond: q.cond, anchor: q[q.cond], unit: q.unit, est: v, truth: q.truth, truthText: q.truthText });
+    anchor.i++;
+    anchorAsk();
+}
+
+/* Tversky & Kahneman's 5-second multiplication problem */
+function multIntro() {
+    anchor.mult = { order: Math.random() < 0.5 ? "descending" : "ascending" };
+    $("anchorCounter").textContent = "Bonus round";
+    $("anchorContent").innerHTML = `
+        <div class="question">Quick math challenge</div>
+        <p>A multiplication problem will appear for <strong>5 seconds</strong>. There's not enough time to calculate it, so just estimate.</p>
+        <button class="btn" onclick="multShow()">Show me</button>`;
+}
+function multShow() {
+    const nums = anchor.mult.order === "descending" ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
+    $("anchorContent").innerHTML = `<div id="multExpr">${nums.join(" × ")}</div><div id="multTimer">5</div>`;
+    let left = 5;
+    const tick = () => {
+        left--;
+        if (left > 0) { $("multTimer").textContent = left; later(tick, 1000); }
+        else multAsk();
+    };
+    later(tick, 1000);
+}
+function multAsk() {
+    $("anchorContent").innerHTML = `
+        <div class="question">What's your estimate of the answer?</div>
+        <form onsubmit="multSubmit(event)">
+            <input type="number" id="multInput" min="1" step="any" required>
+            <div><button class="btn" type="submit">See my results</button></div>
+        </form>`;
+    $("multInput").focus();
+}
+function multSubmit(e) {
+    e.preventDefault();
+    const v = parseFloat($("multInput").value);
+    if (!(v > 0)) return;
+    anchor.mult.est = v;
+    anchorFinish();
+}
+function anchorFinish() {
+    $("anchor-run").hidden = true;
+    const ratio = (c) => geoMean(anchor.rows.filter(r => r.cond === c).map(r => r.est / r.truth));
+    const r = { rows: anchor.rows, highRatio: ratio("high"), lowRatio: ratio("low"), mult: anchor.mult };
+    results.anchor = r; save();
+    anchorShowResults(r);
+}
+function anchorShowResults(r) {
+    const box = $("anchor-results");
+    const pulled = r.highRatio > r.lowRatio * 1.15;
+    const max = Math.max(r.highRatio, r.lowRatio, 1) * 1.1;
+    const unitText = (row, n) => row.unit === "%" ? `${n.toLocaleString()}%` : `${n.toLocaleString()} ${row.unit}`;
+    const multMedian = r.mult.order === "descending" ? 2250 : 512;
+    box.innerHTML = `
+        <p class="lead">${pulled
+            ? "The random numbers pulled your guesses. After a <strong>high</strong> anchor your estimates ran higher than after a <strong>low</strong> one."
+            : "You resisted the anchors better than most people do. Your estimates weren't strongly dragged toward the random numbers."}</p>
+        <div class="bars">
+            ${bar("After high anchors", r.highRatio, max, `${r.highRatio.toFixed(2)}×`, true)}
+            ${bar("After low anchors", r.lowRatio, max, `${r.lowRatio.toFixed(2)}×`)}
+        </div>
+        <p class="small">Each bar shows your typical estimate as a multiple of the true answer (1.00× = exactly right).</p>
+        <table>
+            <tr><th>Question</th><th>Anchor</th><th>You said</th><th>Actual</th></tr>
+            ${r.rows.map(row => `<tr><td>${row.q}</td>
+                <td><span class="tag ${row.cond}">${row.cond}</span> ${unitText(row, row.anchor)}</td>
+                <td>${unitText(row, row.est)}</td><td>${row.truthText}</td></tr>`).join("")}
+        </table>
+        <h3>Bonus: the 5-second multiplication</h3>
+        <p>You saw the numbers in <strong>${r.mult.order}</strong> order (${r.mult.order === "descending" ? "8 × 7 × 6…" : "1 × 2 × 3…"}) and estimated <strong>${fmt(r.mult.est)}</strong>. The real answer is <strong>40,320</strong>. In Tversky &amp; Kahneman's study, people who saw the ${r.mult.order} version gave a median guess of <strong>${multMedian.toLocaleString()}</strong>. People anchor on the first few numbers they multiply, so starting with big numbers produces bigger guesses. Nearly everyone guesses far too low.</p>
+        <div class="research">
+            <h3>What the research says</h3>
+            <p>In their famous 1974 paper in <em>Science</em>, Amos Tversky and Daniel Kahneman spun a wheel of fortune that landed on 10 or 65, then asked people what percentage of UN countries are African. People who saw <strong>10</strong> gave a median answer of <strong>25%</strong>. People who saw <strong>65</strong> said <strong>45%</strong>. The anchor was obviously random, yet it still moved their answers.</p>
+            <p class="small" style="margin:0">Anchoring shows up in salary negotiations, home prices, retail "original price" tags and even judges' sentencing decisions. Kahneman later won the 2002 Nobel Prize in Economics for this line of work.</p>
+        </div>
+        ${endButtons("anchor")}`;
+    box.hidden = false;
+    animateBars(box);
+}
+
+/* =========================================================
+   Home and lab report
+   ========================================================= */
+function renderHome() {
+    const s = (id, text) => { const el = $(id); el.innerHTML = text; el.classList.toggle("done", !!text && !text.startsWith("Not")); };
+    s("status-rt", results.rt ? `✓ Median: ${fmt(results.rt.median)} ms` : "Not started &middot; about 1 minute");
+    s("status-stroop", results.stroop ? `✓ Stroop effect: ${results.stroop.effect >= 0 ? "+" : ""}${fmt(results.stroop.effect)} ms` : "Not started &middot; about 1 minute");
+    s("status-anchor", results.anchor ? `✓ High vs. low: ${results.anchor.highRatio.toFixed(2)}× vs ${results.anchor.lowRatio.toFixed(2)}×` : "Not started &middot; about 1 minute");
+
+    const done = ["rt", "stroop", "anchor"].filter(k => results[k]);
+    $("report").hidden = done.length === 0;
+    if (!done.length) return;
+
+    let html = `<table><tr><th>Experiment</th><th>You</th><th>Published research</th></tr>`;
+    if (results.rt) html += `<tr><td>Reaction time</td><td>${fmt(results.rt.median)} ms</td><td>~200–300 ms for a simple visual reaction</td></tr>`;
+    if (results.stroop) html += `<tr><td>Stroop effect</td><td>${fmt(results.stroop.pct)}% slower on conflicting words</td><td>~74% slower (Stroop, 1935, card-reading version)</td></tr>`;
+    if (results.anchor) html += `<tr><td>Anchoring</td><td>${results.anchor.highRatio.toFixed(2)}× vs ${results.anchor.lowRatio.toFixed(2)}× the truth</td><td>Median 45% vs 25% after high vs low anchors (Tversky &amp; Kahneman, 1974)</td></tr>`;
+    html += `</table>`;
+    if (done.length < 3) html += `<p class="small">Finish all three experiments to complete your report.</p>`;
+    html += `<details class="refs"><summary>References</summary><ul>
+        <li>Donders, F. C. (1868/1969). On the speed of mental processes. <em>Acta Psychologica, 30</em>, 412&ndash;431.</li>
+        <li>Stroop, J. R. (1935). Studies of interference in serial verbal reactions. <em>Journal of Experimental Psychology, 18</em>(6), 643&ndash;662.</li>
+        <li>Tversky, A., &amp; Kahneman, D. (1974). Judgment under uncertainty: Heuristics and biases. <em>Science, 185</em>(4157), 1124&ndash;1131.</li>
+    </ul></details>`;
+    $("reportBody").innerHTML = html;
+}
+function clearResults() {
+    results = {};
+    localStorage.removeItem(STORAGE_KEY);
+    renderHome();
+}
+
+renderHome();
+</script>
+</body>
+</html>
